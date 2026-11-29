@@ -1,0 +1,14 @@
+{
+	"id": 1079748,
+	"title": "Rumours",
+	"artists": [{ "name": "Fleetwood Mac", "id": 72872 }],
+	"year": 1977,
+	"genres": ["Rock"],
+	"styles": ["Pop Rock", "Classic Rock"],
+	"formats": [{ "name": "Vinyl", "qty": "1", "descriptions": ["LP", "Album"] }],
+	"images": [
+		{ "type": "primary", "uri": "https://img.discogs.com/cover-rumours-full.jpg" },
+		{ "type": "secondary", "uri": "https://img.discogs.com/back-rumours.jpg" }
+	],
+	"master_id": 9282
+}

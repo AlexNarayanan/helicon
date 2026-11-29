@@ -137,6 +137,38 @@ export const attendances = pgTable(
 	]
 );
 
+export const records = pgTable(
+	'records',
+	{
+		id: serial('id').primaryKey(),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id),
+		artistName: text('artist_name').notNull(),
+		albumTitle: text('album_title').notNull(),
+		normalizedArtistName: text('normalized_artist_name').notNull(),
+		normalizedAlbumTitle: text('normalized_album_title').notNull(),
+		releaseYear: integer('release_year'),
+		format: text('format').default(''),
+		genres: text('genres').array(),
+		coverArtUrl: text('cover_art_url').default(''),
+		discogsReleaseId: integer('discogs_release_id'),
+		discogsMasterId: integer('discogs_master_id'),
+		rawJson: jsonb('raw_json'),
+		acquiredAt: date('acquired_at').notNull(),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+		updatedAt: timestamp('updated_at').defaultNow().notNull()
+	},
+	(t) => [
+		unique('records_user_artist_album_unique').on(
+			t.userId,
+			t.normalizedArtistName,
+			t.normalizedAlbumTitle
+		),
+		index('records_user_id_idx').on(t.userId)
+	]
+);
+
 export const setlistSongs = pgTable(
 	'setlist_songs',
 	{

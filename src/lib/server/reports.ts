@@ -1,7 +1,16 @@
 import { sql, eq, desc, asc, and, count, inArray } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { DB } from './db/index.js';
-import { attendances, artists, performances, setlistSongs, shows, songs, venues } from './db/schema.js';
+import {
+	attendances,
+	artists,
+	performances,
+	records,
+	setlistSongs,
+	shows,
+	songs,
+	venues
+} from './db/schema.js';
 
 const SENTINEL_USER_ID = 1;
 
@@ -63,6 +72,16 @@ export interface ArtistBothRoles {
 export interface OpenerDistribution {
 	openerCount: number;
 	showCount: number;
+}
+
+export interface ArtistRecordCount {
+	artistName: string;
+	recordCount: number;
+}
+
+export interface CollectionGrowthPoint {
+	month: string;
+	recordCount: number;
 }
 
 function yearRangeFilters(filters: ReportFilters): (SQL | undefined)[] {
@@ -368,6 +387,35 @@ export async function getOpenersPerShowDistribution(db: DB): Promise<OpenerDistr
 		openerCount: Number(r.opener_count),
 		showCount: Number(r.show_count)
 	}));
+}
+
+export async function getMostOwnedArtists(db: DB): Promise<ArtistRecordCount[]> {
+	const recordCnt = sql<number>`COUNT(*)`;
+	const rows = await db
+		.select({
+			artistName: records.artistName,
+			recordCount: recordCnt
+		})
+		.from(records)
+		.where(eq(records.userId, SENTINEL_USER_ID))
+		.groupBy(records.artistName)
+		.orderBy(desc(recordCnt))
+		.limit(10);
+	return rows.map((r) => ({ ...r, recordCount: Number(r.recordCount) }));
+}
+
+export async function getCollectionGrowthOverTime(db: DB): Promise<CollectionGrowthPoint[]> {
+	const monthExpr = sql<string>`to_char(date_trunc('month', ${records.acquiredAt}::date), 'YYYY-MM')`;
+	const rows = await db
+		.select({
+			month: monthExpr,
+			recordCount: sql<number>`COUNT(*)`
+		})
+		.from(records)
+		.where(eq(records.userId, SENTINEL_USER_ID))
+		.groupBy(monthExpr)
+		.orderBy(asc(monthExpr));
+	return rows.map((r) => ({ ...r, recordCount: Number(r.recordCount) }));
 }
 
 export async function getReportFilters(db: DB): Promise<{

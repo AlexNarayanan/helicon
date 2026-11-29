@@ -6,6 +6,8 @@ import {
 	getMostCommonVenues,
 	getArtistsBothOpenerAndHeadliner,
 	getOpenersPerShowDistribution,
+	getMostOwnedArtists,
+	getCollectionGrowthOverTime,
 	type ReportFilters
 } from '$lib/server/reports.js';
 
@@ -14,7 +16,9 @@ const REPORT_TYPES = [
 	'mostRareSongs',
 	'mostCommonVenues',
 	'bothOpenerAndHeadliner',
-	'openersDistribution'
+	'openersDistribution',
+	'mostOwnedArtists',
+	'collectionGrowth'
 ] as const;
 
 type ReportType = (typeof REPORT_TYPES)[number];
@@ -57,5 +61,9 @@ export async function GET({ url }) {
 			return json(await getArtistsBothOpenerAndHeadliner(db));
 		case 'openersDistribution':
 			return json(await getOpenersPerShowDistribution(db));
+		case 'mostOwnedArtists':
+			return json(await getMostOwnedArtists(db));
+		case 'collectionGrowth':
+			return json(await getCollectionGrowthOverTime(db));
 	}
 }

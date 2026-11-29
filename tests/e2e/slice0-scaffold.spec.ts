@@ -14,10 +14,11 @@ test('health endpoint returns ok', async ({ request }) => {
 
 test('nav links are present', async ({ page }) => {
 	await page.goto('/helicon');
-	await expect(page.getByRole('link', { name: 'Shows' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Insights' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Map' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Reports' })).toBeVisible();
+	const pageNav = page.getByRole('navigation');
+	await expect(pageNav.getByRole('link', { name: 'Shows', exact: true })).toBeVisible();
+	await expect(pageNav.getByRole('link', { name: 'Insights' })).toBeVisible();
+	await expect(pageNav.getByRole('link', { name: 'Map' })).toBeVisible();
+	await expect(pageNav.getByRole('link', { name: 'Reports' })).toBeVisible();
 });
 
 test('theme swatches are rendered', async ({ page }) => {

@@ -1,0 +1,18 @@
+{
+	"pagination": { "page": 1, "pages": 1, "per_page": 50, "items": 1 },
+	"results": [
+		{
+			"id": 1079748,
+			"type": "release",
+			"title": "Fleetwood Mac - Rumours",
+			"year": "1977",
+			"genre": ["Rock"],
+			"style": ["Pop Rock", "Classic Rock"],
+			"format": ["Vinyl", "LP", "Album"],
+			"thumb": "https://img.discogs.com/thumb-rumours.jpg",
+			"cover_image": "https://img.discogs.com/cover-rumours.jpg",
+			"master_id": 9282,
+			"barcode": ["7599273412"]
+		}
+	]
+}

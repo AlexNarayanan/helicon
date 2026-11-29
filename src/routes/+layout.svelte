@@ -2,10 +2,13 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
+	import { page } from '$app/state';
 	import { applyTheme, loadTheme, saveTheme, THEMES, THEME_LABELS, THEME_COLORS, type Theme } from '$lib/themes';
 	import HeliconIcon from '$lib/components/HeliconIcon.svelte';
 
 	let { children } = $props();
+
+	const isRecordsMode = $derived(page.url.pathname.startsWith(`${base}/records`));
 
 	let currentTheme: Theme = $state('mythos');
 	let headerEl: HTMLElement | undefined = $state(undefined);
@@ -149,42 +152,88 @@
 		class="flex items-center justify-between border-b px-6 py-3"
 		style="position: relative; z-index: 1; border-color: var(--color-border);"
 	>
-		<a href="{base}/" class="flex items-center gap-3 no-underline">
-			<HeliconIcon size={36} />
-			<span class="text-xl font-bold tracking-tight" style="color: var(--color-text);">
-				Helicon
-			</span>
-		</a>
+		<div class="flex items-center gap-5">
+			<a href="{base}/" class="flex items-center gap-3 no-underline">
+				<HeliconIcon size={36} />
+				<span class="text-xl font-bold tracking-tight" style="color: var(--color-text);">
+					Helicon
+				</span>
+			</a>
+
+			<div
+				class="flex items-center gap-1 rounded-full border p-1"
+				style="border-color: var(--color-border);"
+				data-testid="mode-switch"
+			>
+				<a
+					href="{base}/attendances"
+					class="rounded-full px-3 py-1 text-sm font-medium transition-colors"
+					style="{isRecordsMode
+						? 'color: var(--color-text-muted);'
+						: 'background: var(--color-primary); color: var(--color-surface);'}"
+					aria-current={isRecordsMode ? undefined : 'page'}
+				>
+					Shows
+				</a>
+				<a
+					href="{base}/records"
+					class="rounded-full px-3 py-1 text-sm font-medium transition-colors"
+					style="{isRecordsMode
+						? 'background: var(--color-primary); color: var(--color-surface);'
+						: 'color: var(--color-text-muted);'}"
+					aria-current={isRecordsMode ? 'page' : undefined}
+				>
+					Records
+				</a>
+			</div>
+		</div>
 
 		<nav class="flex items-center gap-6">
-			<a
-				href="{base}/attendances"
-				class="text-sm font-medium transition-colors"
-				style="color: var(--color-text-muted);"
-			>
-				Shows
-			</a>
-			<a
-				href="{base}/insights"
-				class="text-sm font-medium transition-colors"
-				style="color: var(--color-text-muted);"
-			>
-				Insights
-			</a>
-			<a
-				href="{base}/viz/map"
-				class="text-sm font-medium transition-colors"
-				style="color: var(--color-text-muted);"
-			>
-				Map
-			</a>
-			<a
-				href="{base}/reports"
-				class="text-sm font-medium transition-colors"
-				style="color: var(--color-text-muted);"
-			>
-				Reports
-			</a>
+			{#if isRecordsMode}
+				<a
+					href="{base}/records"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Records
+				</a>
+				<a
+					href="{base}/records/reports"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Reports
+				</a>
+			{:else}
+				<a
+					href="{base}/attendances"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Shows
+				</a>
+				<a
+					href="{base}/insights"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Insights
+				</a>
+				<a
+					href="{base}/viz/map"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Map
+				</a>
+				<a
+					href="{base}/reports"
+					class="text-sm font-medium transition-colors"
+					style="color: var(--color-text-muted);"
+				>
+					Reports
+				</a>
+			{/if}
 
 			<div class="ml-4 flex items-center gap-1">
 				{#each THEMES as theme}

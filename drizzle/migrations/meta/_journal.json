@@ -8,6 +8,13 @@
       "when": 1779553833717,
       "tag": "0000_absent_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795969410176,
+      "tag": "0001_white_blue_blade",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,8 @@
 # Helicon
 
-Self-hosted concert-attendance tracker enriched with [setlist.fm](https://www.setlist.fm/) data. Single sentinel user (no auth). Tracks attended and planned shows, pulls the full lineup automatically, and visualizes history via timeline, map, and aggregate reports.
+Self-hosted concert-attendance tracker enriched with [setlist.fm](https://www.setlist.fm/) data, plus a personal vinyl record collection enriched with [Discogs](https://www.discogs.com/) data. Single sentinel user (no auth). Tracks attended and planned shows, pulls the full lineup automatically, and visualizes history via timeline, map, and aggregate reports. The vinyl side lets you check whether you already own a record (by search or barcode scan) before buying a duplicate, and catalog what you own with its own reports.
+
+See `CONTEXT.md` for the vinyl domain glossary and `docs/adr/` for the one record-identity decision behind it.
 
 **Note: this repo uses Podman, not Docker.** Use `podman compose` locally; CI uses Docker.
 
@@ -15,6 +17,7 @@ Self-hosted concert-attendance tracker enriched with [setlist.fm](https://www.se
 | Styling | Tailwind + CSS custom properties | 4 theme palettes via CSS vars; no JS theme switching |
 | Charts | LayerChart + D3 | LayerChart for composable Svelte chart primitives; raw D3 for the animated helicon icon |
 | Map | MapLibre GL JS + OSM tiles | No API key; open-source; self-hostable tile server later |
+| Barcode scanning | `@zxing/browser` | In-browser camera decoding across Chrome/Firefox/Safari without relying on the native `BarcodeDetector` API |
 | Testing | Vitest + Playwright + Testcontainers | Fully headless; no mocks for the DB layer — real Postgres per test file |
 
 ---
@@ -33,6 +36,9 @@ performances (show_id, artist_id) unique — one row per artist per show
 attendances  (user_id, show_id) unique — status: confirmed | planned
 songs        (artist_id, normalized_name) unique
 setlist_songs → performance (not setlist); covers link to cover_artist_id
+records      (user_id, normalized_artist_name, normalized_album_title) unique
+             artist is a plain-text field, not a shared artists row (see ADR 0001)
+             raw_json: full Discogs release payload for re-derivation
 ```
 
 **Key design decisions**
@@ -66,10 +72,24 @@ The seed artist is explicitly merged if missing from venue+date results (rare AP
 
 ---
 
+## Vinyl collection
+
+Add a record via `/records/new`: search by artist/album text or scan a barcode (camera access, requires HTTPS in production). Results show immediately whether a match is already in your collection; adding a new one fetches the full Discogs release detail for metadata (year, format, genre/style, cover art). Manual entry is available when Discogs has no match. Dedup is by `(artist name, album title)` only — pressing/edition is not tracked.
+
+The nav switches between a "Shows" sub-nav and a "Records" sub-nav based on the current path (`/records*` vs. everything else) — there's no separate mode toggle. Vinyl reports (most-owned artists, collection growth over time) live at `/records/reports`, a page separate from the show-reports `/reports` page, though both call the same `/api/reports` endpoint.
+
+### Discogs client
+
+- Rate-limited to 1 req/s (Discogs allows ~60/min authenticated).
+- Same LRU cache + retry-with-backoff shape as the setlist.fm client.
+- `searchReleases` (text query or barcode) for listing candidates; `getRelease` for authoritative detail once a release is selected.
+
+---
+
 ## Test architecture
 
 - **Testcontainers**: fresh Postgres per test file; migrations applied on spin-up. No mocks for the DB layer.
-- **MSW**: intercepts setlist.fm HTTP with fixture JSON checked into `tests/fixtures/setlistfm/`.
+- **MSW**: intercepts setlist.fm/Discogs HTTP with fixture JSON checked into `tests/fixtures/setlistfm/` and `tests/fixtures/discogs/`.
 - **Playwright E2E**: also uses MSW via `page.route()`, so no real network calls.
 - Fixed timestamps via an injected `Clock` interface (not yet wired everywhere — tracked TODO).
 
@@ -78,7 +98,7 @@ The seed artist is explicitly merged if missing from venue+date results (rare AP
 ## Dev setup
 
 ```bash
-cp .env.example .env          # fill in SETLISTFM_API_KEY
+cp .env.example .env          # fill in SETLISTFM_API_KEY and DISCOGS_API_TOKEN
 podman compose up -d postgres
 pnpm install
 pnpm db:seed                  # migrations + sentinel user (id=1)
